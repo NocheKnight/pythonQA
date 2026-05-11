@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Список продуктов{% endblock %}
+{% block content %}
+<h2>Продукты</h2>
+<form method="get" class="row g-3 mb-3">
+  <div class="col-md-2">
+    <label for="category" class="form-label">Категория</label>
+    <select name="category" id="category" class="form-select">
+      <option value="">Все</option>
+      <option value="Замороженный" {% if category == 'Замороженный' %}selected{% endif %}>Замороженный</option>
+      <option value="Мясной" {% if category == 'Мясной' %}selected{% endif %}>Мясной</option>
+      <option value="Овощи" {% if category == 'Овощи' %}selected{% endif %}>Овощи</option>
+      <option value="Зелень" {% if category == 'Зелень' %}selected{% endif %}>Зелень</option>
+      <option value="Специи" {% if category == 'Специи' %}selected{% endif %}>Специи</option>
+      <option value="Крупы" {% if category == 'Крупы' %}selected{% endif %}>Крупы</option>
+      <option value="Консервы" {% if category == 'Консервы' %}selected{% endif %}>Консервы</option>
+      <option value="Жидкость" {% if category == 'Жидкость' %}selected{% endif %}>Жидкость</option>
+      <option value="Сладости" {% if category == 'Сладости' %}selected{% endif %}>Сладости</option>
+    </select>
+  </div>
+  <div class="col-md-2">
+    <label for="cooking_required" class="form-label">Готовность</label>
+    <select name="cooking_required" id="cooking_required" class="form-select">
+      <option value="">Все</option>
+      <option value="Требует приготовления" {% if cooking_required == 'Требует приготовления' %}selected{% endif %}>Требует приготовления</option>
+      <option value="Готовый к употреблению" {% if cooking_required == 'Готовый к употреблению' %}selected{% endif %}>Готовый к употреблению</option>
+    </select>
+  </div>
+  <div class="col-md-2">
+    <label class="form-label d-block">Флаги</label>
+    <div class="form-check form-check-inline">
+      <input class="form-check-input" type="checkbox" name="vegan" value="true" id="vegan" {% if vegan %}checked{% endif %}>
+      <label class="form-check-label" for="vegan">Веган</label>
+    </div>
+    <div class="form-check form-check-inline">
+      <input class="form-check-input" type="checkbox" name="gluten_free" value="true" id="gluten_free" {% if gluten_free %}checked{% endif %}>
+      <label class="form-check-label" for="gluten_free">Без глютена</label>
+    </div>
+    <div class="form-check form-check-inline">
+      <input class="form-check-input" type="checkbox" name="sugar_free" value="true" id="sugar_free" {% if sugar_free %}checked{% endif %}>
+      <label class="form-check-label" for="sugar_free">Без сахара</label>
+    </div>
+  </div>
+  <div class="col-md-2">
+    <label for="search" class="form-label">Поиск</label>
+    <input type="text" name="search" id="search" class="form-control" placeholder="Название..." value="{{ search or '' }}">
+  </div>
+  <div class="col-md-2">
+    <label for="sort_by" class="form-label">Сортировка</label>
+    <select name="sort_by" id="sort_by" class="form-select">
+      <option value="">Без сортировки</option>
+      <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Название</option>
+      <option value="calories" {% if sort_by == 'calories' %}selected{% endif %}>Калорийность</option>
+      <option value="proteins" {% if sort_by == 'proteins' %}selected{% endif %}>Белки</option>
+      <option value="fats" {% if sort_by == 'fats' %}selected{% endif %}>Жиры</option>
+      <option value="carbohydrates" {% if sort_by == 'carbohydrates' %}selected{% endif %}>Углеводы</option>
+    </select>
+  </div>
+  <div class="col-md-2 d-flex align-items-end">
+    <button type="submit" class="btn btn-primary">Применить</button>
+    <a href="/web/products" class="btn btn-secondary ms-2">Сбросить</a>
+  </div>
+</form>
+
+<a href="/web/products/create" class="btn btn-success mb-3">Добавить продукт</a>
+
+{% if products %}
+<table class="table table-striped table-hover">
+  <thead>
+    <tr>
+      <th>Название</th>
+      <th>Категория</th>
+      <th>Ккал/100г</th>
+      <th>Белки</th>
+      <th>Жиры</th>
+      <th>Углеводы</th>
+      <th>Действия</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for product in products %}
+    <tr>
+      <td><a href="/web/products/{{ product.id }}">{{ product.name }}</a></td>
+      <td>{{ product.category }}</td>
+      <td>{{ product.calories }}</td>
+      <td>{{ product.proteins }}</td>
+      <td>{{ product.fats }}</td>
+      <td>{{ product.carbohydrates }}</td>
+      <td>
+        <a href="/web/products/{{ product.id }}/edit" class="btn btn-sm btn-warning">Ред.</a>
+        <form action="/web/products/{{ product.id }}/delete" method="post" style="display:inline;">
+          <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="alert alert-info">Продукты не найдены.</div>
+{% endif %}
+{% endblock %}

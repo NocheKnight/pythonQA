@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ dish.name }}{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <h2 class="card-title">{{ dish.name }}</h2>
+    {% if dish.photos %}
+    <div class="mb-3">
+      {% for photo in dish.photos %}
+        <img src="{{ photo }}" class="img-thumbnail" style="max-width:200px;">
+      {% endfor %}
+    </div>
+    {% endif %}
+    <table class="table">
+      <tr><th>Калорийность (на порцию)</th><td>{{ dish.calories }} ккал</td></tr>
+      <tr><th>Белки</th><td>{{ dish.proteins }} г</td></tr>
+      <tr><th>Жиры</th><td>{{ dish.fats }} г</td></tr>
+      <tr><th>Углеводы</th><td>{{ dish.carbohydrates }} г</td></tr>
+      <tr><th>Размер порции</th><td>{{ dish.serving_size }} г</td></tr>
+      <tr><th>Категория</th><td>{{ dish.category }}</td></tr>
+      <tr><th>Флаги</th>
+        <td>
+          {% if dish.vegan %}<span class="badge bg-success me-1">Веган</span>{% endif %}
+          {% if dish.gluten_free %}<span class="badge bg-success me-1">Без глютена</span>{% endif %}
+          {% if dish.sugar_free %}<span class="badge bg-success me-1">Без сахара</span>{% endif %}
+        </td>
+      </tr>
+      <tr><th>Состав</th>
+        <td>
+          {% if dish.composition %}
+          <table class="table table-sm">
+            <thead><tr><th>Продукт</th><th>Количество (г)</th></tr></thead>
+            <tbody>
+            {% for item in dish.composition %}
+            <tr>
+              <td>{{ item.product_name }}</td>
+              <td>{{ item.quantity }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <p>Нет данных</p>
+          {% endif %}
+        </td>
+      </tr>
+      <tr><th>Дата создания</th><td>{{ dish.created_at.strftime('%d.%m.%Y %H:%M') }}</td></tr>
+      {% if dish.updated_at %}
+      <tr><th>Дата редактирования</th><td>{{ dish.updated_at.strftime('%d.%m.%Y %H:%M') }}</td></tr>
+      {% endif %}
+    </table>
+    <div class="mt-3">
+      <a href="/web/dishes" class="btn btn-secondary">Назад к списку</a>
+      <a href="/web/dishes/{{ dish.id }}/edit" class="btn btn-warning">Редактировать</a>
+      <form action="/web/dishes/{{ dish.id }}/delete" method="post" style="display:inline;">
+        <button type="submit" class="btn btn-danger">Удалить</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <h2 class="card-title">{{ product.name }}</h2>
+    {% if product.photos %}
+    <div class="mb-3">
+      {% for photo in product.photos %}
+        <img src="{{ photo }}" class="img-thumbnail" style="max-width:200px;">
+      {% endfor %}
+    </div>
+    {% endif %}
+    <table class="table">
+      <tr><th>Калорийность (на 100г)</th><td>{{ product.calories }} ккал</td></tr>
+      <tr><th>Белки</th><td>{{ product.proteins }} г</td></tr>
+      <tr><th>Жиры</th><td>{{ product.fats }} г</td></tr>
+      <tr><th>Углеводы</th><td>{{ product.carbohydrates }} г</td></tr>
+      <tr><th>Категория</th><td>{{ product.category }}</td></tr>
+      <tr><th>Необходимость готовки</th><td>{{ product.cooking_required }}</td></tr>
+      <tr><th>Состав</th><td>{{ product.composition or '—' }}</td></tr>
+      <tr><th>Флаги</th>
+        <td>
+          {% if product.vegan %}<span class="badge bg-success me-1">Веган</span>{% endif %}
+          {% if product.gluten_free %}<span class="badge bg-success me-1">Без глютена</span>{% endif %}
+          {% if product.sugar_free %}<span class="badge bg-success me-1">Без сахара</span>{% endif %}
+        </td>
+      </tr>
+      <tr><th>Дата создания</th><td>{{ product.created_at.strftime('%d.%m.%Y %H:%M') }}</td></tr>
+      {% if product.updated_at %}
+      <tr><th>Дата редактирования</th><td>{{ product.updated_at.strftime('%d.%m.%Y %H:%M') }}</td></tr>
+      {% endif %}
+    </table>
+    <div class="mt-3">
+      <a href="/web/products" class="btn btn-secondary">Назад к списку</a>
+      <a href="/web/products/{{ product.id }}/edit" class="btn btn-warning">Редактировать</a>
+      <form action="/web/products/{{ product.id }}/delete" method="post" style="display:inline;">
+        <button type="submit" class="btn btn-danger">Удалить</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

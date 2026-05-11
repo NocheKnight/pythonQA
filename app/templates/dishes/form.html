@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block title %}{% if is_edit %}Редактирование{% else %}Создание{% endif %} блюда{% endblock %}
+{% block content %}
+<h2>{% if is_edit %}Редактирование{% else %}Новое блюдо{% endif %}</h2>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" id="dishForm">
+  <div class="mb-3">
+    <label for="name" class="form-label">Название *</label>
+    <input type="text" name="name" id="name" class="form-control" value="{{ values.name if values else '' }}" required minlength="2">
+    <small class="text-muted">Можно использовать макросы для автоматического назначения категории: !десерт, !первое, !второе, !напиток, !салат, !суп, !перекус</small>
+  </div>
+
+  <div class="mb-3">
+    <label for="photos" class="form-label">Фотографии (до 5)</label>
+    <input type="file" name="photos" id="photos" class="form-control" multiple accept="image/*">
+    <div id="current-photos" class="mt-2" data-entity-type="dish" data-entity-id="{{ values.id if is_edit else '' }}">
+      {% for photo in photos %}
+      <div class="photo-item d-inline-block me-2 mb-2 position-relative">
+        <img src="{{ photo }}" class="img-thumbnail" style="max-width:150px;">
+        <button type="button" class="btn-close position-absolute top-0 end-0 delete-photo-btn"
+                data-photo-index="{{ loop.index0 }}" aria-label="Удалить"></button>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="row mb-3">
+    <div class="col">
+      <label for="serving_size" class="form-label">Размер порции (г) *</label>
+      <input type="number" step="0.01" name="serving_size" id="serving_size" class="form-control" value="{{ values.serving_size if values else '' }}" required min="0.01">
+    </div>
+    <div class="col">
+      <label for="category" class="form-label">Категория (явная)</label>
+      <select name="category" id="category" class="form-select">
+        <option value="">-- Авто из макроса --</option>
+        <option value="Десерт" {% if values and values.category == 'Десерт' %}selected{% endif %}>Десерт</option>
+        <option value="Первое" {% if values and values.category == 'Первое' %}selected{% endif %}>Первое</option>
+        <option value="Второе" {% if values and values.category == 'Второе' %}selected{% endif %}>Второе</option>
+        <option value="Напиток" {% if values and values.category == 'Напиток' %}selected{% endif %}>Напиток</option>
+        <option value="Салат" {% if values and values.category == 'Салат' %}selected{% endif %}>Салат</option>
+        <option value="Суп" {% if values and values.category == 'Суп' %}selected{% endif %}>Суп</option>
+        <option value="Перекус" {% if values and values.category == 'Перекус' %}selected{% endif %}>Перекус</option>
+      </select>
+    </div>
+  </div>
+
+  <h5>Состав *</h5>
+  <div id="ingredients">
+    {% if values and values.composition %}
+      {% for ing in values.composition %}
+      <div class="row mb-2 ingredient-row">
+        <div class="col">
+          <select name="product_id[]" class="form-select" required>
+            <option value="">Выберите продукт</option>
+            {% for product in all_products %}
+              <option value="{{ product.id }}" {% if ing.product_id == product.id %}selected{% endif %}>{{ product.name }} ({{ product.calories }} ккал/100г)</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col">
+          <input type="number" step="0.01" name="quantity[]" class="form-control" placeholder="Кол-во (г)" value="{{ ing.quantity }}" required min="0.01">
+        </div>
+        <div class="col-auto">
+          <button type="button" class="btn btn-danger remove-row">Удалить</button>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="row mb-2 ingredient-row">
+        <div class="col">
+          <select name="product_id[]" class="form-select" required>
+            <option value="">Выберите продукт</option>
+            {% for product in all_products %}
+              <option value="{{ product.id }}">{{ product.name }} ({{ product.calories }} ккал/100г)</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col">
+          <input type="number" step="0.01" name="quantity[]" class="form-control" placeholder="Кол-во (г)" required min="0.01">
+        </div>
+        <div class="col-auto">
+          <button type="button" class="btn btn-danger remove-row">Удалить</button>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+  <button type="button" id="addIngredient" class="btn btn-secondary mb-3">Добавить ингредиент</button>
+
+  <div class="row mb-3">
+    <div class="col">
+      <label for="calories" class="form-label">Калорийность порции</label>
+      <input type="number" step="0.01" name="calories" id="calories" class="form-control" value="{{ values.calories if values else '' }}" min="0">
+      <small class="text-muted">Оставьте пустым для авто-расчёта</small>
+    </div>
+    <div class="col">
+      <label for="proteins" class="form-label">Белки (г)</label>
+      <input type="number" step="0.01" name="proteins" id="proteins" class="form-control" value="{{ values.proteins if values else '' }}" min="0">
+    </div>
+    <div class="col">
+      <label for="fats" class="form-label">Жиры (г)</label>
+      <input type="number" step="0.01" name="fats" id="fats" class="form-control" value="{{ values.fats if values else '' }}" min="0">
+    </div>
+    <div class="col">
+      <label for="carbohydrates" class="form-label">Углеводы (г)</label>
+      <input type="number" step="0.01" name="carbohydrates" id="carbohydrates" class="form-control" value="{{ values.carbohydrates if values else '' }}" min="0">
+    </div>
+  </div>
+  <small class="text-muted d-block mb-3">Если поля выше не изменять вручную, они будут пересчитаны автоматически при сохранении.</small>
+
+  <div class="mb-3">
+    <label class="form-label d-block">Дополнительные флаги</label>
+    <div class="form-check form-check-inline">
+      <input class="form-check-input" type="checkbox" name="vegan" value="true" id="vegan" {% if values and values.vegan %}checked{% endif %}>
+      <label class="form-check-label" for="vegan">Веган</label>
+    </div>
+    <div class="form-check form-check-inline">
+      <input class="form-check-input" type="checkbox" name="gluten_free" value="true" id="gluten_free" {% if values and values.gluten_free %}checked{% endif %}>
+      <label class="form-check-label" for="gluten_free">Без глютена</label>
+    </div>
+    <div class="form-check form-check-inline">
+      <input class="form-check-input" type="checkbox" name="sugar_free" value="true" id="sugar_free" {% if values and values.sugar_free %}checked{% endif %}>
+      <label class="form-check-label" for="sugar_free">Без сахара</label>
+    </div>
+    <small class="form-text text-muted d-block">Флаги будут установлены, только если все продукты в составе им соответствуют. При несоответствии они автоматически снимутся.</small>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Сохранить</button>
+  <a href="/web/dishes" class="btn btn-secondary">Отмена</a>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('addIngredient').addEventListener('click', function() {
+  const container = document.getElementById('ingredients');
+  const firstRow = container.querySelector('.ingredient-row');
+  const newRow = firstRow.cloneNode(true);
+  newRow.querySelector('select').value = '';
+  newRow.querySelector('input').value = '';
+  container.appendChild(newRow);
+});
+
+document.getElementById('ingredients').addEventListener('click', function(e) {
+  if (e.target.classList.contains('remove-row')) {
+    const rows = document.querySelectorAll('.ingredient-row');
+    if (rows.length > 1) {
+      e.target.closest('.ingredient-row').remove();
+    }
+  }
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+  const photoContainer = document.getElementById('current-photos');
+  if (photoContainer) {
+    photoContainer.addEventListener('click', async function(e) {
+      if (e.target.classList.contains('delete-photo-btn')) {
+        const btn = e.target;
+        const photoItem = btn.closest('.photo-item');
+        const photoIndex = btn.dataset.photoIndex;
+        const entityType = photoContainer.dataset.entityType;
+        const entityId = photoContainer.dataset.entityId;
+
+        console.log(entityId, photoIndex, entityType)
+
+        if (!entityId) return;
+
+        const url = `/${entityType}es/${entityId}/photos/${photoIndex}`;
+        try {
+          const response = await fetch(url, { method: 'DELETE' });
+          if (response.ok) {
+            photoItem.remove();
+          } else {
+            alert('Не удалось удалить фото');
+          }
+        } catch (err) {
+          alert('Ошибка сети');
+        }
+      }
+    });
+  }
+});
+
+// === Валидация количества фото при отправке формы ===
+(function() {
+  const form = document.querySelector('form[enctype="multipart/form-data"]');
+  if (!form) return;
+
+  form.addEventListener('submit', function(e) {
+    const photoContainer = document.getElementById('current-photos');
+    const fileInput = document.getElementById('photos');
+
+    // Считаем, сколько фото уже есть на странице (старые)
+    let currentPhotoCount = 0;
+    if (photoContainer) {
+      currentPhotoCount = photoContainer.querySelectorAll('.photo-item').length;
+    }
+
+    // Считаем, сколько новых файлов выбрано
+    const newFilesCount = fileInput && fileInput.files ? fileInput.files.length : 0;
+    const totalCount = currentPhotoCount + newFilesCount;
+
+    if (totalCount > 5) {
+      e.preventDefault();
+      alert(`Общее количество фотографий не может превышать 5. Сейчас у вас ${currentPhotoCount} шт., вы пытаетесь добавить ещё ${newFilesCount} шт. Итого: ${totalCount}.`);
+    }
+  });
+})();
+</script>
+{% endblock %}
